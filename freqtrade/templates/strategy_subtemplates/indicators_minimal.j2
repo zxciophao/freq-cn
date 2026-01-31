@@ -1,0 +1,26 @@
+
+# Momentum Indicators
+# 动量指标
+# ------------------------------------
+
+# RSI
+# 相对强弱指数
+dataframe["rsi"] = ta.RSI(dataframe)
+
+# Retrieve best bid and best ask from the orderbook
+# 从订单簿中检索最佳出价和最佳要价
+# ------------------------------------
+"""
+# first check if dataprovider is available
+中文：# 首先检查dataprovider是否可用
+if self.dp:
+中文：如果 self.dp:
+    if self.dp.runmode.value in ("live", "dry_run"):
+    中文：if self.dp.runmode.value in ("live", "dry_run"):
+        ob = self.dp.orderbook(metadata["pair"], 1)
+        中文：ob = self.dp.orderbook(元数据[“对”], 1)
+        dataframe["best_bid"] = ob["bids"][0][0]
+        中文：dataframe["best_bid"] = ob["出价"][0][0]
+        dataframe["best_ask"] = ob["asks"][0][0]
+        中文：dataframe["best_ask"] = ob["asks"][0][0]
+"""

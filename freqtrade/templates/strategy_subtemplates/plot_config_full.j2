@@ -1,0 +1,22 @@
+
+@property
+def plot_config(self):
+    return {
+        # Main plot indicators (Moving averages, ...)
+        # 主要绘图指标（移动平均线，...）
+        "main_plot": {
+            "tema": {},
+            "sar": {"color": "white"},
+        },
+        "subplots": {
+            # Subplots - each dict defines one additional plot
+            # 子图 - 每个字典定义一个附加图
+            "MACD": {
+                "macd": {"color": "blue"},
+                "macdsignal": {"color": "orange"},
+            },
+            "RSI": {
+                "rsi": {"color": "red"},
+            }
+        }
+    }

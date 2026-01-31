@@ -1,0 +1,661 @@
+
+def bot_loop_start(self, current_time: datetime, **kwargs) -> None:
+    """
+    Called at the start of the bot iteration (one loop).
+    中文：在机器人迭代开始时调用（一个循环）。
+    Might be used to perform pair-independent tasks
+    中文：可用于执行成对独立的任务
+    (e.g. gather some remote resource for comparison)
+    中文：（例如收集一些远程资源进行比较）
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, this simply does nothing.
+    中文：如果不通过策略实施，这根本不会起到任何作用。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    """
+    pass
+
+def custom_entry_price(
+    self,
+    pair: str,
+    trade: Trade | None,
+    current_time: datetime,
+    proposed_rate: float,
+    entry_tag: str | None,
+    side: str,
+    **kwargs,
+) -> float:
+    """
+    Custom entry price logic, returning the new entry price.
+    中文：自定义入场价格逻辑，返回新的入场价格。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns None, orderbook is used to set entry price
+    中文：当策略未实现时，返回 None，orderbook 用于设置入场价格
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param trade: trade object (None for initial entries).
+    中文：trade：交易对象（初始条目无）。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param proposed_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：proposed_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float: New entry price value if provided
+    中文：返回：float：新的入场价格值（如果提供）
+    """
+    return proposed_rate
+
+def adjust_order_price(
+    self,
+    trade: Trade,
+    order: Order | None,
+    pair: str,
+    current_time: datetime,
+    proposed_rate: float,
+    current_order_rate: float,
+    entry_tag: str | None,
+    side: str,
+    is_entry: bool,
+    **kwargs,
+) -> float | None:
+    """
+    Exit and entry order price re-adjustment logic, returning the user desired limit price.
+    中文：止损止损单价格重新调整逻辑，返回用户想要的限价。
+    This only executes when a order was already placed, still open (unfilled fully or partially)
+    中文：仅当订单已下达且仍处于开放状态（未全部或部分履行）时才会执行
+    and not timed out on subsequent candles after entry trigger.
+    中文：并且在入场触发后后续蜡烛不会超时。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-callbacks/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-callbacks/
+
+    When not implemented by a strategy, returns current_order_rate as default.
+    中文：当策略未实现时，默认返回 current_order_rate。
+    If current_order_rate is returned then the existing order is maintained.
+    中文：如果返回 current_order_rate 则维持现有订单。
+    If None is returned then order gets canceled but not replaced by a new one.
+    中文：如果没有返回，则订单将被取消，但不会被新订单取代。
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param trade: Trade object.
+    中文：trade：贸易对象。
+    :param order: Order object
+    中文：order：订单对象
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param proposed_rate: Rate, calculated based on pricing settings in entry_pricing.
+    中文：proposed_rate：费率，根据entry_pricing 中的定价设置计算。
+    :param current_order_rate: Rate of the existing order in place.
+    中文：current_order_rate：现有订单到位率。
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param side: 'long' or 'short' - indicating the direction of the proposed trade
+    中文：side：“多头”或“空头” - 指示建议交易的方向
+    :param is_entry: True if the order is an entry order, False if it's an exit order.
+    中文：is_entry：如果订单是入市订单，则为 True；如果是退出订单，则为 False。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float or None: New entry price value if provided
+    中文：返回：float 或 None：新的入场价格值（如果提供）
+    """
+    return current_order_rate
+
+def custom_exit_price(
+    self,
+    pair: str,
+    trade: Trade,
+    current_time: datetime,
+    proposed_rate: float,
+    current_profit: float,
+    exit_tag: str | None,
+    **kwargs,
+) -> float:
+    """
+    Custom exit price logic, returning the new exit price.
+    中文：自定义退出价格逻辑，返回新的退出价格。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns None, orderbook is used to set exit price
+    中文：当策略未实现时，返回 None，orderbook 用于设置退出价格
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param proposed_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：proposed_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param current_profit: Current profit (as ratio), calculated based on current_rate.
+    中文：current_profit：当前利润（作为比率），根据 current_rate 计算。
+    :param exit_tag: Exit reason.
+    中文：exit_tag：退出原因。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float: New exit price value if provided
+    中文：返回：float：新的退出价格值（如果提供）
+    """
+    return proposed_rate
+
+def custom_stake_amount(
+    self,
+    pair: str,
+    current_time: datetime,
+    current_rate: float,
+    proposed_stake: float,
+    min_stake: float | None,
+    max_stake: float,
+    leverage: float,
+    entry_tag: str | None,
+    side: str,
+    **kwargs,
+) -> float:
+    """
+    Customize stake size for each new trade.
+    中文：为每笔新交易自定义赌注大小。
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param current_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：current_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param proposed_stake: A stake amount proposed by the bot.
+    中文：proposed_stake：机器人提出的赌注金额。
+    :param min_stake: Minimal stake size allowed by exchange.
+    中文：min_stake：交易所允许的最小股权规模。
+    :param max_stake: Balance available for trading.
+    中文：max_stake：可用于交易的余额。
+    :param leverage: Leverage selected for this trade.
+    中文：leverage：为此交易选择的杠杆。
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param side: 'long' or 'short' - indicating the direction of the proposed trade
+    中文：side：“多头”或“空头” - 指示建议交易的方向
+    :return: A stake size, which is between min_stake and max_stake.
+    中文：返回：权益大小，介于 min_stake 和 max_stake 之间。
+    """
+    return proposed_stake
+
+use_custom_roi = True
+
+def custom_roi(
+    self,
+    pair: str,
+    trade: Trade,
+    current_time: datetime,
+    trade_duration: int,
+    entry_tag: str | None,
+    side: str,
+    **kwargs,
+) -> float | None:
+    """
+    Custom ROI logic, returns a new minimum ROI threshold (as a ratio, e.g., 0.05 for +5%).
+    中文：自定义 ROI 逻辑，返回新的最小 ROI 阈值（作为比率，例如 0.05 表示 +5%）。
+    Only called when use_custom_roi is set to True.
+    中文：仅当 use_custom_roi 设置为 True 时调用。
+
+    If used at the same time as minimal_roi, an exit will be triggered when the lower
+    中文：如果与minimal_roi同时使用，当低于minimum_roi时会触发退出
+    threshold is reached. Example: If minimal_roi = {"0": 0.01} and custom_roi returns 0.05,
+    中文：达到阈值。示例：如果minimal_roi = {“0”：0.01}并且custom_roi返回0.05，
+    an exit will be triggered if profit reaches 5%.
+    中文：如果利润达到5%，就会触发退出。
+
+    :param pair: Pair that's currently analyzed.
+    中文：pair：当前分析的对。
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param current_time: datetime object, containing the current datetime.
+    中文：current_time：datetime 对象，包含当前日期时间。
+    :param trade_duration: Current trade duration in minutes.
+    中文：trade_duration：当前交易持续时间（以分钟为单位）。
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param side: 'long' or 'short' - indicating the direction of the current trade.
+    中文：side：“多头”或“空头” - 指示当前交易的方向。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float: New ROI value as a ratio, or None to fall back to minimal_roi logic.
+    中文：返回：float：新的 ROI 值作为比率，或者 None 回退到minimal_roi 逻辑。
+    """
+    return None
+
+use_custom_stoploss = True
+
+def custom_stoploss(
+    self,
+    pair: str,
+    trade: Trade,
+    current_time: datetime,
+    current_rate: float,
+    current_profit: float,
+    after_fill: bool,
+    **kwargs,
+) -> float | None:
+    """
+    Custom stoploss logic, returning the new distance relative to current_rate (as ratio).
+    中文：自定义止损逻辑，返回相对于 current_rate 的新距离（作为比率）。
+    e.g. returning -0.05 would create a stoploss 5% below current_rate.
+    中文：例如返回 -0.05 将创建比 current_rate 低 5% 的止损。
+    The custom stoploss can never be below self.stoploss, which serves as a hard maximum loss.
+    中文：自定义止损永远不能低于 self.stoploss，它作为硬性最大损失。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns the initial stoploss value.
+    中文：当策略未实施时，返回初始止损值。
+    Only called when use_custom_stoploss is set to True.
+    中文：仅当 use_custom_stoploss 设置为 True 时调用。
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param current_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：current_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param current_profit: Current profit (as ratio), calculated based on current_rate.
+    中文：current_profit：当前利润（作为比率），根据 current_rate 计算。
+    :param after_fill: True if the stoploss is called after the order was filled.
+    中文：after_fill：如果在订单执行后调用止损，则为 true。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float: New stoploss value, relative to the current_rate
+    中文：返回：float：新的止损值，相对于 current_rate
+    """
+
+def custom_exit(
+    self,
+    pair: str,
+    trade: Trade,
+    current_time: datetime,
+    current_rate: float,
+    current_profit: float,
+    **kwargs,
+) -> str | bool | None:
+    """
+    Custom exit signal logic indicating that specified position should be sold. Returning a
+    中文：自定义退出信号逻辑，指示应出售指定的头寸。返回一个
+    string or True from this method is equal to setting sell signal on a candle at specified
+    中文：此方法中的 string 或 True 等于在指定的蜡烛上设置卖出信号
+    time. This method is not called when sell signal is set.
+    中文：时间。当卖出信号被设置时，不会调用此方法。
+
+    This method should be overridden to create sell signals that depend on trade parameters. For
+    中文：应重写此方法以创建取决于交易参数的卖出信号。为了
+    example you could implement a sell relative to the candle when the trade was opened,
+    中文：例如，您可以在开仓时实施相对于蜡烛的卖出，
+    or a custom 1:2 risk-reward ROI.
+    中文：或自定义 1:2 风险回报投资回报率。
+
+    Custom exit reason max length is 64. Exceeding characters will be removed.
+    中文：自定义退出原因最大长度为 64。超出的字符将被删除。
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param current_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：current_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param current_profit: Current profit (as ratio), calculated based on current_rate.
+    中文：current_profit：当前利润（作为比率），根据 current_rate 计算。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return: To execute sell, return a string with custom exit reason or True. Otherwise return
+    中文：返回：要执行销售，请返回带有自定义退出原因或 True 的字符串。否则返回
+    None or False.
+    中文：无或假。
+    """
+    return None
+
+def confirm_trade_entry(
+    self,
+    pair: str,
+    order_type: str,
+    amount: float,
+    rate: float,
+    time_in_force: str,
+    current_time: datetime,
+    entry_tag: str | None,
+    side: str,
+    **kwargs,
+) -> bool:
+    """
+    Called right before placing a entry order.
+    中文：在下挂单之前致电。
+    Timing for this function is critical, so avoid doing heavy computations or
+    中文：此函数的计时至关重要，因此请避免进行繁重的计算或
+    network requests in this method.
+    中文：此方法中的网络请求。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns True (always confirming).
+    中文：当策略未实施时，返回 True（始终确认）。
+
+    :param pair: Pair that's about to be bought/shorted.
+    中文：pair：即将被买入/做空的货币对。
+    :param order_type: Order type (as configured in order_types). usually limit or market.
+    中文：order_type：订单类型（如 order_types 中配置）。通常是限价或市价。
+    :param amount: Amount in target (base) currency that's going to be traded.
+    中文：amount：将要交易的目标（基础）货币金额。
+    :param rate: Rate that's going to be used when using limit orders
+    中文：rate：使用限价订单时将使用的价格
+                 or current rate for market orders.
+                 中文：或市价订单的当前汇率。
+    :param time_in_force: Time in force. Defaults to GTC (Good-til-cancelled).
+    中文：time_in_force：有效时间。默认为 GTC（取消前有效）。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param side: 'long' or 'short' - indicating the direction of the proposed trade
+    中文：side：“多头”或“空头” - 指示建议交易的方向
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return bool: When True is returned, then the buy-order is placed on the exchange.
+    中文：返回：bool: 当返回 True 时，则将买单放置在交易所。
+        False aborts the process
+        中文：False 中止进程
+    """
+    return True
+
+def confirm_trade_exit(
+    self,
+    pair: str,
+    trade: Trade,
+    order_type: str,
+    amount: float,
+    rate: float,
+    time_in_force: str,
+    exit_reason: str,
+    current_time: datetime,
+    **kwargs,
+) -> bool:
+    """
+    Called right before placing a regular exit order.
+    中文：在发出常规退出指令之前致电。
+    Timing for this function is critical, so avoid doing heavy computations or
+    中文：此函数的计时至关重要，因此请避免进行繁重的计算或
+    network requests in this method.
+    中文：此方法中的网络请求。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns True (always confirming).
+    中文：当策略未实施时，返回 True（始终确认）。
+
+    :param pair: Pair for trade that's about to be exited.
+    中文：pair：配对即将退出的交易。
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param order_type: Order type (as configured in order_types). usually limit or market.
+    中文：order_type：订单类型（如 order_types 中配置）。通常是限价或市价。
+    :param amount: Amount in base currency.
+    中文：amount：以基础货币表示的金额。
+    :param rate: Rate that's going to be used when using limit orders
+    中文：rate：使用限价订单时将使用的价格
+                 or current rate for market orders.
+                 中文：或市价订单的当前汇率。
+    :param time_in_force: Time in force. Defaults to GTC (Good-til-cancelled).
+    中文：time_in_force：有效时间。默认为 GTC（取消前有效）。
+    :param exit_reason: Exit reason.
+    中文：exit_reason：退出原因。
+        Can be any of ['roi', 'stop_loss', 'stoploss_on_exchange', 'trailing_stop_loss',
+        中文：可以是 ['roi', 'stop_loss', 'stoploss_on_exchange', 'trailing_stop_loss',
+                        'exit_signal', 'force_exit', 'emergency_exit']
+                        中文：'退出信号'，'强制退出'，'紧急退出']
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return bool: When True, then the exit-order is placed on the exchange.
+    中文：返回：bool：当为 True 时，则将退出订单放置在交易所上。
+        False aborts the process
+        中文：False 中止进程
+    """
+    return True
+
+def check_entry_timeout(
+    self, pair: str, trade: Trade, order: Order, current_time: datetime, **kwargs
+) -> bool:
+    """
+    Check entry timeout function callback.
+    中文：检查条目超时函数回调。
+    This method can be used to override the entry-timeout.
+    中文：此方法可用于覆盖条目超时。
+    It is called whenever a limit entry order has been created,
+    中文：每当创建限价挂单时都会调用它，
+    and is not yet fully filled.
+    中文：并且还没有完全填满。
+    Configuration options in `unfilledtimeout` will be verified before this,
+    中文：在此之前将验证“unfilledtimeout”中的配置选项，
+    so ensure to set these timeouts high enough.
+    中文：因此请确保将这些超时设置得足够高。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, this simply returns False.
+    中文：如果未通过策略实现，则仅返回 False。
+    :param pair: Pair the trade is for
+    中文：pair：配对交易是为了
+    :param trade: Trade object.
+    中文：trade：贸易对象。
+    :param order: Order object.
+    中文：order：订单对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return bool: When True is returned, then the entry order is cancelled.
+    中文：返回：bool：返回True时，则取消挂单。
+    """
+    return False
+
+def check_exit_timeout(
+    self, pair: str, trade: Trade, order: Order, current_time: datetime, **kwargs
+) -> bool:
+    """
+    Check exit timeout function callback.
+    中文：检查退出超时函数回调。
+    This method can be used to override the exit-timeout.
+    中文：此方法可用于覆盖退出超时。
+    It is called whenever a limit exit order has been created,
+    中文：每当创建限价退出订单时都会调用它，
+    and is not yet fully filled.
+    中文：并且还没有完全填满。
+    Configuration options in `unfilledtimeout` will be verified before this,
+    中文：在此之前将验证“unfilledtimeout”中的配置选项，
+    so ensure to set these timeouts high enough.
+    中文：因此请确保将这些超时设置得足够高。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, this simply returns False.
+    中文：如果未通过策略实现，则仅返回 False。
+    :param pair: Pair the trade is for
+    中文：pair：配对交易是为了
+    :param trade: Trade object.
+    中文：trade：贸易对象。
+    :param order: Order object.
+    中文：order：订单对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return bool: When True is returned, then the exit-order is cancelled.
+    中文：返回：bool：当返回 True 时，退出订单被取消。
+    """
+    return False
+
+def adjust_trade_position(
+    self,
+    trade: Trade,
+    current_time: datetime,
+    current_rate: float,
+    current_profit: float,
+    min_stake: float | None,
+    max_stake: float,
+    current_entry_rate: float,
+    current_exit_rate: float,
+    current_entry_profit: float,
+    current_exit_profit: float,
+    **kwargs,
+) -> float | None | tuple[float | None, str | None]:
+    """
+    Custom trade adjustment logic, returning the stake amount that a trade should be
+    中文：自定义交易调整逻辑，返回交易应有的质押金额
+    increased or decreased.
+    中文：增加或减少。
+    This means extra entry or exit orders with additional fees.
+    中文：这意味着额外的进场或出场订单需要额外费用。
+    Only called when `position_adjustment_enable` is set to True.
+    中文：仅当“position_adjustment_enable”设置为 True 时调用。
+
+    For full documentation please go to https://www.freqtrade.io/en/latest/strategy-advanced/
+    中文：如需完整文档，请访问 https://www.freqtrade.io/en/latest/strategy-advanced/
+
+    When not implemented by a strategy, returns None
+    中文：当策略未实现时，返回 None
+
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param current_rate: Current entry rate (same as current_entry_profit)
+    中文：current_rate：当前入场费率（与 current_entry_profit 相同）
+    :param current_profit: Current profit (as ratio), calculated based on current_rate
+    中文：current_profit：当前利润（作为比率），根据 current_rate 计算
+                            (same as current_entry_profit).
+                            中文：（与 current_entry_profit 相同）。
+    :param min_stake: Minimal stake size allowed by exchange (for both entries and exits)
+    中文：min_stake：交易所允许的最小股权规模（入场和退出）
+    :param max_stake: Maximum stake allowed (either through balance, or by exchange limits).
+    中文：max_stake：允许的最大赌注（通过余额或交易所限制）。
+    :param current_entry_rate: Current rate using entry pricing.
+    中文：current_entry_rate：当前汇率采用入场定价。
+    :param current_exit_rate: Current rate using exit pricing.
+    中文：current_exit_rate：使用退出定价的当前利率。
+    :param current_entry_profit: Current profit using entry pricing.
+    中文：current_entry_profit：使用入场定价的当前利润。
+    :param current_exit_profit: Current profit using exit pricing.
+    中文：current_exit_profit：使用退出定价的当前利润。
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return float: Stake amount to adjust your trade,
+    中文：返回：float：调整您交易的赌注金额，
+                   Positive values to increase position, Negative values to decrease position.
+                   中文：正值增加位置，负值减少位置。
+                   Return None for no action.
+                   中文：不执行任何操作则返回 None。
+    """
+    return None
+
+def leverage(
+    self,
+    pair: str,
+    current_time: datetime,
+    current_rate: float,
+    proposed_leverage: float,
+    max_leverage: float,
+    entry_tag: str | None,
+    side: str,
+    **kwargs,
+) -> float:
+    """
+    Customize leverage for each new trade. This method is only called in futures mode.
+    中文：为每笔新交易定制杠杆。该方法仅在 futures 模式下调用。
+
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param current_rate: Rate, calculated based on pricing settings in exit_pricing.
+    中文：current_rate：费率，根据 exit_pricing 中的定价设置计算。
+    :param proposed_leverage: A leverage proposed by the bot.
+    中文：proposed_leverage：机器人提出的杠杆。
+    :param max_leverage: Max leverage allowed on this pair
+    中文：max_leverage：该货币对允许的最大杠杆
+    :param entry_tag: Optional entry_tag (buy_tag) if provided with the buy signal.
+    中文：entry_tag：如果与购买信号一起提供，则可选的entry_tag (buy_tag)。
+    :param side: 'long' or 'short' - indicating the direction of the proposed trade
+    中文：side：“多头”或“空头” - 指示建议交易的方向
+    :return: A leverage amount, which is between 1.0 and max_leverage.
+    中文：返回：杠杆金额，介于 1.0 和 max_leverage 之间。
+    """
+    return 1.0
+
+
+def order_filled(
+    self, pair: str, trade: Trade, order: Order, current_time: datetime, **kwargs
+) -> None:
+    """
+    Called right after an order fills.
+    中文：订单成交后立即调用。
+    Will be called for all order types (entry, exit, stoploss, position adjustment).
+    中文：所有订单类型（进场、出场、止损、头寸调整）都会被调用。
+    :param pair: Pair for trade
+    中文：pair：配对进行贸易
+    :param trade: trade object.
+    中文：trade：贸易对象。
+    :param order: Order object.
+    中文：order：订单对象。
+    :param current_time: datetime object, containing the current datetime
+    中文：current_time：datetime 对象，包含当前日期时间
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    """
+    pass
+
+def plot_annotations(
+    self, pair: str, start_date: datetime, end_date: datetime, dataframe: DataFrame, **kwargs
+) -> list[AnnotationType]:
+    """
+    Retrieve area annotations for a chart.
+    中文：检索图表的区域注释。
+    Must be returned as array, with type, label, color, start, end, y_start, y_end.
+    中文：必须以数组形式返回，包含类型、标签、颜色、开始、结束、y_start、y_end。
+    All settings except for type are optional - though it usually makes sense to include either
+    中文：除类型之外的所有设置都是可选的 - 尽管通常包含其中之一是有意义的
+    "start and end" or "y_start and y_end" for either horizontal or vertical plots
+    中文：水平或垂直图的“开始和结束”或“y_start 和 y_end”
+    (or all 4 for boxes).
+    中文：（或全部 4 个盒子）。
+    :param pair: Pair that's currently analyzed
+    中文：pair：当前分析的对
+    :param start_date: Start date of the chart data being requested
+    中文：start_date：所请求的图表数据的开始日期
+    :param end_date: End date of the chart data being requested
+    中文：end_date：所请求的图表数据的结束日期
+    :param dataframe: DataFrame with the analyzed data for the chart
+    中文：dataframe：包含图表分析数据的 DataFrame
+    :param **kwargs: Ensure to keep this here so updates to this won't break your strategy.
+    中文：**kwargs：确保将其保留在这里，这样更新就不会破坏您的策略。
+    :return: List of AnnotationType objects
+    中文：返回：AnnotationType 对象列表
+    """
+    return []

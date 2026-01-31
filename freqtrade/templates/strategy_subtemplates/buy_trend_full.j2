@@ -1,0 +1,6 @@
+(qtpylib.crossed_above(dataframe["rsi"], self.buy_rsi.value)) &  # Signal: RSI crosses above buy_rsi
+# 信号：RSI 穿过 buy_rsi
+(dataframe["tema"] <= dataframe["bb_middleband"]) &  # Guard: tema below BB middle
+# 后卫： BB中线以下的球队
+(dataframe["tema"] > dataframe["tema"].shift(1)) &  # Guard: tema is raising
+# 后卫：球队正在加注

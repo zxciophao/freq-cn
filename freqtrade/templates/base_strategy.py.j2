@@ -1,0 +1,250 @@
+# pragma pylint: disable=missing-docstring, invalid-name, pointless-string-statement
+# pragma pylint：disable=missing-docstring、无效名称、无意义的字符串语句
+# flake8: noqa: F401
+# flake8：忽略 F401
+# isort: skip_file
+# isort：跳过该文件
+# --- Do not remove these imports ---
+# --- 不要删除这些导入 ---
+import numpy as np
+import pandas as pd
+from datetime import datetime, timedelta, timezone
+from pandas import DataFrame
+from typing import Dict, Optional, Union, Tuple
+
+from freqtrade.strategy import (
+    IStrategy,
+    Trade,
+    Order,
+    PairLocks,
+    informative,  # @informative decorator
+    # @信息装饰器
+    # Hyperopt Parameters
+    # 超优化参数
+    BooleanParameter,
+    CategoricalParameter,
+    DecimalParameter,
+    IntParameter,
+    RealParameter,
+    # timeframe helpers
+    # 时间框架助手
+    timeframe_to_minutes,
+    timeframe_to_next_date,
+    timeframe_to_prev_date,
+    # Strategy helper functions
+    # 策略辅助函数
+    merge_informative_pair,
+    stoploss_from_absolute,
+    stoploss_from_open,
+    AnnotationType,
+)
+
+# --------------------------------
+# Add your lib to import here
+# 添加要在此处导入的库
+import talib.abstract as ta
+from technical import qtpylib
+
+
+class {{ strategy }}(IStrategy):
+    """
+    This is a strategy template to get you started.
+    中文：这是一个帮助您入门的策略模板。
+    More information in https://www.freqtrade.io/en/latest/strategy-customization/
+    中文：更多信息请参见 https://www.freqtrade.io/en/latest/strategy-customization/
+
+    You can:
+    中文：你可以：
+        :return: a Dataframe with all mandatory indicators for the strategies
+        中文：返回：包含策略所有强制性指标的数据框
+    - Rename the class name (Do not forget to update class_name)
+    中文：- 重命名类名（不要忘记更新class_name）
+    - Add any methods you want to build your strategy
+    中文：- 添加您想要构建策略的任何方法
+    - Add any lib you need to build your strategy
+    中文：- 添加构建策略所需的任何库
+
+    You must keep:
+    中文：您必须保留：
+    - the lib in the section "Do not remove these libs"
+    中文：-“不要删除这些库”部分中的库
+    - the methods: populate_indicators, populate_entry_trend, populate_exit_trend
+    中文：- 方法：populate_indicators、populate_entry_trend、populate_exit_trend
+    You should keep:
+    中文：你应该保留：
+    - timeframe, minimal_roi, stoploss, trailing_*
+    中文：- 时间范围、minimum_roi、止损、trailing_*
+    """
+    # Strategy interface version - allow new iterations of the strategy interface.
+    # 策略界面版本 - 允许策略界面的新迭代。
+    # Check the documentation or the Sample strategy to get the latest version.
+    # 检查文档或示例策略以获取最新版本。
+    INTERFACE_VERSION = 3
+
+    # Optimal timeframe for the strategy.
+    # 该策略的最佳时间范围。
+    timeframe = "5m"
+
+    # Can this strategy go short?
+    # 这个策略可以做空吗？
+    can_short: bool = False
+
+    # Minimal ROI designed for the strategy.
+    # 为该策略设计的最小投资回报率。
+    # This attribute will be overridden if the config file contains "minimal_roi".
+    # 如果配置文件包含“minimal_roi”，则该属性将被覆盖。
+    minimal_roi = {
+        "60": 0.01,
+        "30": 0.02,
+        "0": 0.04
+    }
+
+    # Optimal stoploss designed for the strategy.
+    # 为策略设计的最佳止损。
+    # This attribute will be overridden if the config file contains "stoploss".
+    # 如果配置文件包含“stoploss”，则该属性将被覆盖。
+    stoploss = -0.10
+
+    # Trailing stoploss
+    # 追踪止损
+    trailing_stop = False
+    # trailing_only_offset_is_reached = False
+    # Trailing_only_offset_is_reached = False
+    # trailing_stop_positive = 0.01
+    # 尾随停止正值 = 0.01
+    # trailing_stop_positive_offset = 0.0  # Disabled / not configured
+    # Trailing_stop_positive_offset = 0.0 # 禁用/未配置
+
+    # Run "populate_indicators()" only for new candle.
+    # 仅针对新蜡烛运行“populate_indicators()”。
+    process_only_new_candles = True
+
+    # These values can be overridden in the config.
+    # 这些值可以在配置中被覆盖。
+    use_exit_signal = True
+    exit_profit_only = False
+    ignore_roi_if_entry_signal = False
+
+    # Number of candles the strategy requires before producing valid signals
+    # 策略在产生有效信号之前所需的蜡烛数量
+    startup_candle_count: int = 30
+
+    # Strategy parameters
+    # 策略参数
+    buy_rsi = IntParameter(10, 40, default=30, space="buy")
+    sell_rsi = IntParameter(60, 90, default=70, space="sell")
+
+    {{- attributes | indent(4) }}
+    {{- plot_config | indent(4) }}
+
+    def informative_pairs(self):
+        """
+        Define additional, informative pair/interval combinations to be cached from the exchange.
+        中文：定义要从交换缓存的附加信息对/间隔组合。
+        These pair/interval combinations are non-tradeable, unless they are part
+        中文：这些货币对/区间组合是不可交易的，除非它们是
+        of the whitelist as well.
+        中文：也列入白名单。
+        For more information, please consult the documentation
+        中文：如需了解更多信息，请查阅文档
+        :return: List of tuples in the format (pair, interval)
+        中文：返回：格式为（对，间隔）的元组列表
+            Sample: return [("ETH/USDT", "5m"),
+            中文：示例：返回[("ETH/USDT", "5m"),
+                            ("BTC/USDT", "15m"),
+                            中文：（“BTC/USDT”，“15m”），
+                            ]
+        """
+        return []
+
+    def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """
+        Adds several different TA indicators to the given DataFrame
+        中文：向给定的 DataFrame 添加几个不同的 TA 指标
+
+        Performance Note: For the best performance be frugal on the number of indicators
+        中文：性能说明：为了获得最佳性能，请节俭指标的数量
+        you are using. Let uncomment only the indicator you are using in your strategies
+        中文：你正在使用。仅取消注释您在策略中使用的指标
+        or your hyperopt configuration, otherwise you will waste your memory and CPU usage.
+        中文：或者你的 hyperopt 配置，否则你会浪费你的内存和 CPU 使用率。
+        :param dataframe: Dataframe with data from the exchange
+        中文：dataframe：包含来自交易所的数据的数据框
+        :param metadata: Additional information, like the currently traded pair
+        中文：metadata：其他信息，例如当前交易的货币对
+        :return: a Dataframe with all mandatory indicators for the strategies
+        中文：返回：包含策略所有强制性指标的数据框
+        """
+        {{- indicators | indent(8) }}
+
+        return dataframe
+
+    def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """
+        Based on TA indicators, populates the entry signal for the given dataframe
+        中文：基于 TA 指标，填充给定数据帧的入口信号
+        :param dataframe: DataFrame
+        中文：dataframe：数据框
+        :param metadata: Additional information, like the currently traded pair
+        中文：metadata：其他信息，例如当前交易的货币对
+        :return: DataFrame with entry columns populated
+        中文：返回：填充了条目列的 DataFrame
+        """
+        dataframe.loc[
+            (
+                {{ buy_trend | indent(16) }}
+                (dataframe["volume"] > 0)  # Make sure Volume is not 0
+                # 确保音量不为 0
+            ),
+            "enter_long"] = 1
+        # Uncomment to use shorts (Only used in futures/margin mode. Check the documentation for more info)
+        # 取消注释以使用空头（仅在期货/保证金模式下使用。查看文档以获取更多信息）
+        """
+        dataframe.loc[
+        中文：数据框.loc[
+            (
+                {{ sell_trend | indent(16) }}
+                中文：{{ 销售趋势 |缩进(16) }}
+                (dataframe['volume'] > 0)  # Make sure Volume is not 0
+                中文：(dataframe['volume'] > 0) # 确保 Volume 不为 0
+            ),
+            'enter_short'] = 1
+            中文：'输入短'] = 1
+        """
+
+        return dataframe
+
+    def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        """
+        Based on TA indicators, populates the exit signal for the given dataframe
+        中文：基于 TA 指标，填充给定数据帧的退出信号
+        :param dataframe: DataFrame
+        中文：dataframe：数据框
+        :param metadata: Additional information, like the currently traded pair
+        中文：metadata：其他信息，例如当前交易的货币对
+        :return: DataFrame with exit columns populated
+        中文：返回：填充了退出列的 DataFrame
+        """
+        dataframe.loc[
+            (
+                {{ sell_trend | indent(16) }}
+                (dataframe["volume"] > 0)  # Make sure Volume is not 0
+                # 确保音量不为 0
+            ),
+            "exit_long"] = 1
+        # Uncomment to use shorts (Only used in futures/margin mode. Check the documentation for more info)
+        # 取消注释以使用空头（仅在期货/保证金模式下使用。查看文档以获取更多信息）
+        """
+        dataframe.loc[
+        中文：数据框.loc[
+            (
+                {{ buy_trend | indent(16) }}
+                中文：{{ 购买趋势 |缩进(16) }}
+                (dataframe['volume'] > 0)  # Make sure Volume is not 0
+                中文：(dataframe['volume'] > 0) # 确保 Volume 不为 0
+            ),
+            'exit_short'] = 1
+            中文：'exit_short'] = 1
+        """
+        return dataframe
+    {{- additional_methods | indent(4) }}

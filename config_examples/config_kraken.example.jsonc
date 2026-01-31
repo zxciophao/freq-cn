@@ -1,0 +1,145 @@
+{
+    // 配置文件 Schema（仅用于编辑器校验）
+    "$schema": "https://schema.freqtrade.io/schema.json",
+    // 最大同时持仓数量
+    "max_open_trades": 5,
+    // 计价币种（本金币种）
+    "stake_currency": "EUR",
+    // 每笔下单金额（固定金额或 "unlimited"）
+    "stake_amount": 10,
+    // 可用于交易的余额比例
+    "tradable_balance_ratio": 0.99,
+    // 在界面/报表中显示的法币
+    "fiat_display_currency": "EUR",
+    // K 线周期
+    "timeframe": "5m",
+    // 是否 Dry-Run（模拟盘）
+    "dry_run": true,
+    // 平仓时是否取消未成交挂单
+    "cancel_open_orders_on_exit": false,
+    // 未成交订单超时设置
+    "unfilledtimeout": {
+        // 入场超时时间（分钟）
+        "entry": 10,
+        // 出场超时时间（分钟）
+        "exit": 10,
+        // 出场超时允许次数
+        "exit_timeout_count": 0,
+        // 时间单位：minutes / seconds
+        "unit": "minutes"
+    },
+    // 入场价格设置
+    "entry_pricing": {
+        // 价格方向：same / other
+        "price_side": "same",
+        // 是否使用订单簿定价
+        "use_order_book": true,
+        // 订单簿档位
+        "order_book_top": 1,
+        // 上一次成交价的平衡系数
+        "price_last_balance": 0.0,
+        // 深度市场检查
+        "check_depth_of_market": {
+            // 是否启用深度检查
+            "enabled": false,
+            // 买卖盘差值阈值
+            "bids_to_ask_delta": 1
+        }
+    },
+    // 出场价格设置
+    "exit_pricing": {
+        // 价格方向：same / other
+        "price_side": "same",
+        // 是否使用订单簿定价
+        "use_order_book": true,
+        // 订单簿档位
+        "order_book_top": 1
+    },
+    // 交易所配置
+    "exchange": {
+        // 交易所名称（与 ccxt 一致）
+        "name": "kraken",
+        // API Key（不要写真实密钥到公开仓库）
+        "key": "your_exchange_key",
+        // API Secret（不要写真实密钥到公开仓库）
+        "secret": "your_exchange_key",
+        // ccxt 同步配置
+        "ccxt_config": {
+        },
+        // ccxt 异步配置
+        "ccxt_async_config": {
+        },
+        // 交易对白名单
+        "pair_whitelist": [
+            "ADA/EUR",
+            "ATOM/EUR",
+            "BAT/EUR",
+            "BCH/EUR",
+            "BTC/EUR",
+            "DAI/EUR",
+            "DASH/EUR",
+            "EOS/EUR",
+            "ETC/EUR",
+            "ETH/EUR",
+            "LINK/EUR",
+            "LTC/EUR",
+            "QTUM/EUR",
+            "REP/EUR",
+            "WAVES/EUR",
+            "XLM/EUR",
+            "XMR/EUR",
+            "XRP/EUR",
+            "XTZ/EUR",
+            "ZEC/EUR"
+        ],
+        // 交易对黑名单（支持正则）
+        "pair_blacklist": []
+    },
+    // 交易对列表策略
+    "pairlists": [
+        {
+            // Pairlist 方法名称
+            "method": "StaticPairList"
+        }
+    ],
+    // Telegram 配置
+    "telegram": {
+        // 是否启用 Telegram
+        "enabled": false,
+        // 机器人 Token（不要写真实 Token 到公开仓库）
+        "token": "your_telegram_token",
+        // Chat ID
+        "chat_id": "your_telegram_chat_id"
+    },
+    // Web API / WebUI 配置
+    "api_server": {
+        // 是否启用 API 服务
+        "enabled": false,
+        // 监听地址
+        "listen_ip_address": "127.0.0.1",
+        // 监听端口
+        "listen_port": 8080,
+        // 日志级别（error / info / debug）
+        "verbosity": "error",
+        // JWT 密钥
+        "jwt_secret_key": "somethingrandom",
+        // CORS 允许来源
+        "CORS_origins": [],
+        // 访问账号
+        "username": "freqtrader",
+        // 访问密码（不要写真实密码到公开仓库）
+        "password": "SuperSecurePassword"
+    },
+    // 机器人名称
+    "bot_name": "freqtrade",
+    // 初始状态：running / stopped
+    "initial_state": "running",
+    // 是否允许强制入场
+    "force_entry_enable": false,
+    // 内部配置
+    "internals": {
+        // 处理循环节流秒数
+        "process_throttle_secs": 5
+    },
+    "download_trades": true
+}
